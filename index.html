@@ -406,6 +406,14 @@
         <input type="text" class="field-input" id="edit-operator" placeholder="Operator name" />
       </div>
       <div>
+        <div class="field-label">Sermon Start Marker</div>
+        <input type="text" class="field-input" id="edit-sermon-start" placeholder="Sermon Start Marker" />
+      </div>
+      <div>
+        <div class="field-label">Sermon End Marker</div>
+        <input type="text" class="field-input" id="edit-sermon-end" placeholder="Sermon End Marker" />
+      </div>
+      <div>
         <div class="field-label">Problems / Notes</div>
         <textarea class="field-input" id="edit-notes" placeholder="None"></textarea>
       </div>
@@ -520,7 +528,9 @@ async function readChecklist(base64) {
 1. "date" — the handwritten date at the top
 2. "operator" — the handwritten operator name
 3. "notes" — the handwritten text in the "Problems encountered today" section (empty string if blank)
-4. For each checklist item below, return TRUE if there is any mark in its checkbox, FALSE if the checkbox is empty.
+4. "sermonStart" — the handwritten Sermon Start Marker value (empty string if blank)
+5. "sermonEnd" — the handwritten Sermon End Marker value (empty string if blank)
+6. For each checklist item below, return TRUE if there is any mark in its checkbox, FALSE if the checkbox is empty.
 
 Checklist items:
 ${itemList}
@@ -529,6 +539,8 @@ Return ONLY a raw JSON object with these exact keys:
 - "date": string
 - "operator": string  
 - "notes": string
+- "sermonStart": string
+- "sermonEnd": string
 - One key per checklist item using the EXACT item text as the key, value is true or false (boolean)
 
 No markdown, no explanation, no backticks. Only the JSON object.`;
@@ -580,6 +592,8 @@ async function writeToSheet(data) {
       const val = data[item];
       return val === true || val === 'true' || val === 'TRUE' ? 'TRUE' : 'FALSE';
     })
+    data.sermonStart || '',
+    data.sermonEnd   || '',
   ];
 
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${CONFIG.SHEET_ID}/values/A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`;
@@ -613,6 +627,8 @@ function showResult(data) {
   document.getElementById('edit-date').value     = data.date     || '';
   document.getElementById('edit-operator').value = data.operator || '';
   document.getElementById('edit-notes').value    = data.notes    || '';
+  document.getElementById('edit-sermon-start').value = data.sermonStart || '';
+  document.getElementById('edit-sermon-end').value   = data.sermonEnd   || '';
 
   // Build toggleable checklist
   checkState = {};
@@ -662,6 +678,8 @@ async function submitToSheet() {
     date:     document.getElementById('edit-date').value.trim(),
     operator: document.getElementById('edit-operator').value.trim(),
     notes:    document.getElementById('edit-notes').value.trim(),
+    sermonStart: document.getElementById('edit-sermon-start').value.trim(),
+    sermonEnd:   document.getElementById('edit-sermon-end').value.trim(),
     ...checkState
   };
 
